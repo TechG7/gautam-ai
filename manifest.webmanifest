@@ -1,0 +1,27 @@
+
+{
+  "id": "/",
+  "name": "Gautam AI - Personal Assistant",
+  "short_name": "Gautam AI",
+  "description": "Your personal hybrid AI assistant",
+  "lang": "en-IN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "categories": [
+    "productivity",
+    "education",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
