@@ -1,6 +1,380 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="Gautam AI - Browser-based hybrid assistant"><title>Gautam AI — Personal AI Assistant</title><link rel="stylesheet" href="./style.css"></head>
-<body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brand-mark">G</div><div><strong>Gautam AI</strong><small>PERSONAL ASSISTANT</small></div><button class="icon-btn mobile-close" id="closeSidebar" aria-label="Close menu">×</button></div><button class="new-chat" id="newChat"><span>＋</span> New chat</button><div class="side-label">YOUR SPACE</div><div class="history-list" id="historyList"></div><div class="sidebar-bottom"><div class="profile"><div class="avatar">G</div><div><strong>Gautam</strong><small>Personal workspace</small></div></div><div class="side-actions"><button class="side-action" id="themeToggle"><span>◐</span> Switch theme</button><button class="side-action" id="clearHistory"><span>⌫</span> Clear history</button></div><p class="tiny-note">Gautam AI uses its own local knowledge engine. Answers can be limited; verify important information.</p></div></aside>
-<main class="main"><header class="topbar"><button class="icon-btn menu-btn" id="openSidebar" aria-label="Open menu">☰</button><div class="mobile-brand"><span class="brand-mark small">G</span><strong>Gautam AI</strong></div><div class="top-status"><span class="status-dot"></span><span id="engineStatus">Local AI Engine · No API required</span></div><button class="icon-btn" id="topThemeToggle" aria-label="Toggle theme">◐</button></header>
-<section class="chat-area" id="chatArea"><div class="welcome" id="welcome"><div class="welcome-orb"><span>✦</span></div><p class="eyebrow">YOUR OWN HYBRID AI ENGINE</p><h1>What can I help<br><em>you with today?</em></h1><p class="welcome-copy">Ask in Hindi or English. Gautam AI searches its local knowledge base and matches your intent — no external AI API required.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain artificial intelligence in simple Hindi."><span>✧</span><b>Learn something</b><small>Explain a topic simply</small></button><button class="suggestion" data-prompt="Help me make a practical study timetable."><span>▦</span><b>Plan my day</b><small>Create a simple schedule</small></button><button class="suggestion" data-prompt="Give me ideas for a useful beginner coding project."><span>⌘</span><b>Build a project</b><small>Explore coding ideas</small></button><button class="suggestion" data-prompt="What is cybersecurity?"><span>⌁</span><b>Cyber safety</b><small>Learn the basics safely</small></button></div></div><div class="messages" id="messages" aria-live="polite"></div></section>
-<footer class="composer-wrap"><form class="composer" id="chatForm"><textarea id="promptInput" rows="1" maxlength="4000" placeholder="Message Gautam AI..." aria-label="Message Gautam AI"></textarea><div class="composer-bottom"><span class="input-hint">Enter to send · Shift + Enter for a new line</span><button class="send-btn" id="sendBtn" type="submit" aria-label="Send message"><span>↑</span></button></div></form><p class="disclaimer">Local browser engine · Chat history stays on this device</p></footer></main></div><div class="toast" id="toast" role="status"></div><script src="./app.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Gautam AI — Personal AI Assistant</title>
+
+<meta name="theme-color" content="#10131b">
+<meta name="description" content="Gautam AI - Your personal browser-based hybrid AI assistant">
+
+<!-- PWA SETTINGS -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gautam AI">
+
+<link rel="stylesheet" href="./style.css">
+
+<style>
+/* INSTALL BUTTON */
+.install-btn {
+    border: 1px solid #80683b;
+    background: linear-gradient(135deg,#f0d28a,#d8b15a);
+    color: #17130b;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-right: 8px;
+}
+
+.install-btn[hidden] {
+    display: none !important;
+}
+
+.install-btn:active {
+    transform: scale(.96);
+}
+
+@media(max-width:600px) {
+    .install-btn {
+        padding: 9px 10px;
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-mark">G</div>
+
+        <div>
+            <strong>Gautam AI</strong>
+            <small>PERSONAL ASSISTANT</small>
+        </div>
+
+        <button class="icon-btn mobile-close"
+        id="closeSidebar"
+        aria-label="Close menu">×</button>
+    </div>
+
+    <button class="new-chat" id="newChat">
+        <span>＋</span> New chat
+    </button>
+
+    <div class="side-label">YOUR SPACE</div>
+
+    <div class="history-list" id="historyList"></div>
+
+    <div class="sidebar-bottom">
+
+        <div class="profile">
+            <div class="avatar">G</div>
+
+            <div>
+                <strong>Gautam</strong>
+                <small>Personal workspace</small>
+            </div>
+        </div>
+
+        <div class="side-actions">
+
+            <button class="side-action" id="themeToggle">
+                <span>◐</span> Switch theme
+            </button>
+
+            <button class="side-action" id="clearHistory">
+                <span>⌫</span> Clear history
+            </button>
+
+        </div>
+
+        <p class="tiny-note">
+            Gautam AI uses its own local knowledge engine.
+            Answers can be limited; verify important information.
+        </p>
+
+    </div>
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+        <button class="icon-btn menu-btn"
+        id="openSidebar"
+        aria-label="Open menu">☰</button>
+
+        <div class="mobile-brand">
+            <span class="brand-mark small">G</span>
+            <strong>Gautam AI</strong>
+        </div>
+
+        <div class="top-status">
+            <span class="status-dot"></span>
+            <span id="engineStatus">
+                Local AI Engine · No API required
+            </span>
+        </div>
+
+        <!-- NEW INSTALL BUTTON -->
+        <button
+            class="install-btn"
+            id="installBtn"
+            type="button"
+            hidden>
+            ＋ Install
+        </button>
+
+        <button class="icon-btn"
+        id="topThemeToggle"
+        aria-label="Toggle theme">◐</button>
+
+    </header>
+
+
+    <!-- CHAT AREA -->
+    <section class="chat-area" id="chatArea">
+
+        <div class="welcome" id="welcome">
+
+            <div class="welcome-orb">
+                <span>✦</span>
+            </div>
+
+            <p class="eyebrow">
+                YOUR OWN HYBRID AI ENGINE
+            </p>
+
+            <h1>
+                What can I help<br>
+                <em>you with today?</em>
+            </h1>
+
+            <p class="welcome-copy">
+                Ask in Hindi or English. Gautam AI searches its
+                local knowledge base and matches your intent —
+                no external AI API required.
+            </p>
+
+            <div class="suggestions">
+
+                <button class="suggestion"
+                data-prompt="Explain artificial intelligence in simple Hindi.">
+                    <span>✧</span>
+                    <b>Learn something</b>
+                    <small>Explain a topic simply</small>
+                </button>
+
+                <button class="suggestion"
+                data-prompt="Help me make a practical study timetable.">
+                    <span>▦</span>
+                    <b>Plan my day</b>
+                    <small>Create a simple schedule</small>
+                </button>
+
+                <button class="suggestion"
+                data-prompt="Give me ideas for a useful beginner coding project.">
+                    <span>⌘</span>
+                    <b>Build a project</b>
+                    <small>Explore coding ideas</small>
+                </button>
+
+                <button class="suggestion"
+                data-prompt="What is cybersecurity?">
+                    <span>⌁</span>
+                    <b>Cyber safety</b>
+                    <small>Learn the basics safely</small>
+                </button>
+
+            </div>
+        </div>
+
+        <div class="messages"
+        id="messages"
+        aria-live="polite"></div>
+
+    </section>
+
+
+    <!-- MESSAGE BOX -->
+    <footer class="composer-wrap">
+
+        <form class="composer" id="chatForm">
+
+            <textarea
+                id="promptInput"
+                rows="1"
+                maxlength="4000"
+                placeholder="Message Gautam AI..."
+                aria-label="Message Gautam AI">
+            </textarea>
+
+            <div class="composer-bottom">
+
+                <span class="input-hint">
+                    Enter to send · Shift + Enter for a new line
+                </span>
+
+                <button
+                    class="send-btn"
+                    id="sendBtn"
+                    type="submit"
+                    aria-label="Send message">
+
+                    <span>↑</span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+        <p class="disclaimer">
+            Gautam AI can make mistakes. Verify important answers.
+        </p>
+
+    </footer>
+
+</main>
+</div>
+
+
+<!-- TOAST MESSAGE -->
+<div class="toast" id="toast" role="status"></div>
+
+
+<!-- EXISTING CHAT ENGINE -->
+<script src="./app.js"></script>
+
+
+<!-- PWA INSTALL ENGINE -->
+<script>
+(() => {
+
+    let deferredPrompt = null;
+
+    const installBtn = document.getElementById("installBtn");
+    const toast = document.getElementById("toast");
+
+    function showMessage(message) {
+
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        clearTimeout(showMessage.timer);
+
+        showMessage.timer = setTimeout(() => {
+            toast.classList.remove("show");
+        }, 3500);
+
+    }
+
+    function isIOS() {
+
+        return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" &&
+        navigator.maxTouchPoints > 1);
+
+    }
+
+    // SERVICE WORKER
+    if ("serviceWorker" in navigator &&
+        location.protocol !== "file:") {
+
+        window.addEventListener("load", () => {
+
+            navigator.serviceWorker.register("./sw.js")
+            .then(() => {
+                console.log("Gautam AI Offline Support Ready");
+            })
+            .catch(error => {
+                console.error("Service Worker Error:", error);
+            });
+
+        });
+
+    }
+
+    // INSTALL PROMPT
+    window.addEventListener("beforeinstallprompt", event => {
+
+        event.preventDefault();
+
+        deferredPrompt = event;
+
+        installBtn.hidden = false;
+
+    });
+
+    // INSTALL BUTTON
+    installBtn.addEventListener("click", async () => {
+
+        if (!deferredPrompt) {
+
+            if (isIOS()) {
+                showMessage("Safari Share → Add to Home Screen चुनें।");
+            } else {
+                showMessage("Browser menu ⋮ → Install app चुनें।");
+            }
+
+            return;
+        }
+
+        deferredPrompt.prompt();
+
+        try {
+            await deferredPrompt.userChoice;
+        } catch (error) {
+            console.log(error);
+        }
+
+        deferredPrompt = null;
+
+        installBtn.hidden = true;
+
+    });
+
+    // INSTALL SUCCESS
+    window.addEventListener("appinstalled", () => {
+
+        installBtn.hidden = true;
+
+        showMessage("Gautam AI successfully installed!");
+
+    });
+
+    // DETECT INSTALLED APP
+    if (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+    ) {
+
+        document.body.classList.add("installed-app");
+
+    }
+
+})();
+</script>
+
+</body>
+</html>
