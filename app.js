@@ -32,7 +32,41 @@ $("promptInput").addEventListener("input",resize);$("promptInput").addEventListe
 $("newChat").onclick=()=>{chats.unshift({id:Date.now().toString(36),title:"New conversation",messages:[]});activeId=chats[0].id;save();render();$("promptInput").focus()};
 $("clearHistory").onclick=()=>{if(chats.length&&confirm("Delete all saved chats from this browser?")){chats=[];activeId=null;save();render();$("toast").textContent="Chat history cleared";$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2000)}};
 document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>send(b.dataset.prompt)));
-$("openSidebar").onclick=()=>$("sidebar").classList.add("open");$("closeSidebar").onclick=close;
+
+/* ===== MOBILE SIDEBAR CONTROLS ===== */
+
+const sidebar = $("sidebar");
+const menuButton = $("openSidebar");
+const closeButton = $("closeSidebar");
+
+// Create background overlay
+const sidebarOverlay = document.createElement("div");
+sidebarOverlay.className = "sidebar-backdrop";
+sidebarOverlay.id = "sidebarBackdrop";
+document.body.appendChild(sidebarOverlay);
+
+function openSidebar() {
+  sidebar.classList.add("open");
+  sidebarOverlay.classList.add("show");
+  menuButton.setAttribute("aria-expanded", "true");
+}
+
+function close() {
+  sidebar.classList.remove("open");
+  sidebarOverlay.classList.remove("show");
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
+menuButton.onclick = openSidebar;
+closeButton.onclick = close;
+sidebarOverlay.onclick = close;
+
+// Close sidebar with Escape key
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") close();
+});
+
+
 function theme(){document.body.classList.toggle("light");localStorage.setItem("gautam-ai-theme",document.body.classList.contains("light")?"light":"dark")}
 $("themeToggle").onclick=theme;$("topThemeToggle").onclick=theme;if(localStorage.getItem("gautam-ai-theme")==="light")document.body.classList.add("light");
 if($("engineStatus"))$("engineStatus").textContent="Local AI Engine · No API required";render();
